@@ -49,8 +49,8 @@ intellijPlatform {
 
     pluginConfiguration {
         ideaVersion {
-            sinceBuild = "262"
-            untilBuild = provider { null }   // unbounded: covers 2026.2 (262) and future IDEs
+            sinceBuild = "263"
+            untilBuild = provider { null }   // unbounded: covers 2026.3 (263) and future IDEs
         }
         // The change notes shown on the JetBrains Marketplace ("What's New") and in the IDE's plugin manager are
         // read from <change-notes> in the packaged plugin.xml - the Marketplace never reads CHANGELOG.md itself.
@@ -163,16 +163,18 @@ dependencies {
 
         // Git4Idea's GitRepository/GitRepositoryManager extend the DVCS base types, which live in a platform
         // module of their own. Without it Kotlin cannot even read the supertypes of what git4idea exposes.
+        // Since the platform bump to 2026.3 these modules (and vcs.impl/vcs.log below) are content modules
+        // of the "Version Control" plugin rather than of IDEA CORE, so that plugin has to be named as well.
+        bundledPlugin("com.intellij.platform.vcs")
         bundledModule("intellij.platform.vcs.dvcs")
         bundledModule("intellij.platform.vcs.dvcs.impl")
 
-        // Since the platform bump to 2026.2 the core `intellij.spellchecker` module (pulled in transitively
-        // via com.intellij.modules.lang) depends on `intellij.libraries.lucene.common`, which was moved out
-        // of core lib/ into the bundled `intellij.libraries.misc.plugin`. Without it on the test classpath
-        // the lucene module is unresolved, spellchecker(.xml) is excluded, and the whole test plugin gets
-        // excluded ("dependency on 'IDEA CORE' which cannot be loaded") — every platform feature test then
-        // fails with no language support.
-        bundledPlugin("intellij.libraries.misc.plugin")
+        // GitUserRegistry.getInstance(project).getUser(root) needs these as well: VcsMappingListener (a
+        // supertype of GitUserRegistry) lives in vcs.impl, VcsUser (the type getUser returns) in vcs.shared.
+        // Without them Kotlin cannot read what GitUserRegistry exposes.
+        bundledModule("intellij.platform.vcs.impl")
+        bundledModule("intellij.platform.vcs.log")
+        bundledModule("intellij.platform.vcs.shared")
 
         // Nothing is declared here for Jackson on purpose. It arrives transitively with the platform
         // dependency above, exactly as gson does — both are IDE libraries the platform itself loads. Naming

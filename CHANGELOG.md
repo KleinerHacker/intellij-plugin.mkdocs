@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **The plugin now requires IntelliJ 2026.3 or newer**: the minimum supported IDE build was raised from
+  2026.2 to 2026.3.
+
 ### Fixed
 
 - **The change notes are now shown on the JetBrains Marketplace and in the plugin manager of the IDE**: the

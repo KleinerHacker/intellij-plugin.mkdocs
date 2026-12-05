@@ -33,5 +33,10 @@ dependencies {
         // The CSS PSI lies in a content module of that plugin rather than in its jar, and a content module is
         // a class loader of its own. This mirrors the `<module name="intellij.css"/>` of the descriptor.
         bundledModule("intellij.css")
+
+        // The facet reads its bundled YAML resources (material/spec) through Jackson 3. The core Jackson,
+        // databind and Kotlin module jars arrive transitively with the platform dependency already, but the
+        // YAML dataformat is a leaf nothing else in the platform pulls in, so it needs naming explicitly.
+        bundledModule("intellij.libraries.jackson3.dataformat.yaml")
     }
 }

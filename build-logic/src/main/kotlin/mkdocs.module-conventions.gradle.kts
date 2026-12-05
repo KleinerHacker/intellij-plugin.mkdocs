@@ -38,11 +38,5 @@ dependencies {
             intellijIdea(catalog.findVersion("idea").get().requiredVersion)
         }
         testFramework(TestFrameworkType.Platform)
-
-        // Since the platform bump to 2026.2 the core `intellij.spellchecker` module (pulled in transitively
-        // via com.intellij.modules.lang) depends on `intellij.libraries.lucene.common`, which was moved out
-        // of core lib/ into the bundled `intellij.libraries.misc.plugin`. Without it on the test classpath
-        // the whole test plugin gets excluded and every platform feature test fails with no language support.
-        bundledPlugin("intellij.libraries.misc.plugin")
     }
 }

@@ -7,6 +7,11 @@
   * NOT through a background command of the shell
   * The agent returns the result; only the result is reported
 
+## Agent Spawning
+
+* An agent MUST NEVER spawn another agent
+  * This restriction MUST be communicated explicitly to every agent that is spawned
+
 ## Limiting search
 
 * NEVER decompile or reflect depending on third party class

@@ -12,13 +12,13 @@
 
 package org.pcsoft.ij.plugin.mkdocs.material.data
 
-import com.fasterxml.jackson.databind.DeserializationFeature
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
-import com.fasterxml.jackson.module.kotlin.registerKotlinModule
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.diagnostic.thisLogger
+import tools.jackson.databind.DeserializationFeature
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.dataformat.yaml.YAMLMapper
+import tools.jackson.module.kotlin.jacksonTypeRef
+import tools.jackson.module.kotlin.kotlinModule
 
 /**
  * The description of the *Material for MkDocs* theme the plugin validates and completes against.
@@ -28,8 +28,10 @@ import com.intellij.openapi.diagnostic.thisLogger
  * YAML resources under `material/spec`, each one described by a JSON schema next to it, so the data can be
  * corrected and extended without touching code and is validated while being edited.
  *
- * The Jackson used to read them is the one the platform bundles as an IDE jar (see `bundledLibrary` in
- * `build.gradle.kts`); nothing is packaged into the plugin.
+ * The Jackson used to read them is the one the platform bundles as an IDE jar; nothing is packaged into the
+ * plugin. The YAML dataformat module is declared with `bundledModule` in `build.gradle.kts` because, unlike
+ * the core Jackson and Kotlin module jars, it is not pulled in transitively by anything else the platform
+ * dependency brings along.
  *
  * Every resource is read on first access and then kept: the files ship with the plugin and cannot change
  * while the IDE runs. Reading fails softly — a resource that is missing or broken yields an empty list and is
@@ -44,10 +46,11 @@ import com.intellij.openapi.diagnostic.thisLogger
 class MkDocsMaterialDataService {
 
     private val mapper: ObjectMapper by lazy {
-        ObjectMapper(YAMLFactory())
-            .registerKotlinModule()
+        YAMLMapper.builder()
+            .addModule(kotlinModule())
             // A resource may name a field a shipped build does not know yet; that must not fail the read.
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build()
     }
 
     /** The Markdown extensions the theme builds upon. */

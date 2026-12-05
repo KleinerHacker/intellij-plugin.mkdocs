@@ -12,14 +12,14 @@
 
 package org.pcsoft.ij.plugin.mkdocs.material.data
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.dataformat.yaml.YAMLMapper
 
 /**
  * Developer test (class name does NOT end in `IT`) — runs under `test -PtestSuite=developer`.
@@ -35,7 +35,7 @@ import org.junit.Test
  */
 class MkDocsMaterialResourceSchemaTest {
 
-    private val yaml = ObjectMapper(YAMLFactory())
+    private val yaml: ObjectMapper = YAMLMapper.builder().build()
 
     /**
      * Use case: `markdown-extensions.yaml` is what the annotator, the quick fix and the settings page read.
@@ -219,7 +219,7 @@ class MkDocsMaterialResourceSchemaTest {
         if (isJsonPrimitive) asJsonPrimitive else null
 
     /** Turns what Jackson read into the Gson tree the checks work on, so both files are compared as one shape. */
-    private fun toGson(node: com.fasterxml.jackson.databind.JsonNode): JsonElement =
+    private fun toGson(node: tools.jackson.databind.JsonNode): JsonElement =
         JsonParser.parseString(node.toString())
 
     private fun resource(path: String) =

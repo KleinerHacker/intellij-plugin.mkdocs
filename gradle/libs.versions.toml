@@ -5,7 +5,7 @@ kotlin = "2.4.10"
 changelog = "2.5.0"
 foojay-resolver = "1.0.0"
 intellij-platform = "2.19.0"
-idea = "2026.2"
+idea = "2026.3"
 
 [libraries]
 junit = { module = "junit:junit", version.ref = "junit" }
